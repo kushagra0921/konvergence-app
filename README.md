@@ -1,81 +1,131 @@
-# Konvergence 🕶️
+# Konvergence — Anonymous Feedback Platform
 
-**Konvergence** is a premium, cinematic anonymous feedback application. It allows users to create a private inbox, share a unique link, and receive honest, unfiltered thoughts securely. 
+Konvergence is a full-stack web application for receiving anonymous feedback. A user creates an account, gets a unique shareable link, and can view or delete messages submitted through that link.
 
-Built with an emphasis on strict privacy, backend security, and a distraction-free glassmorphism UI.
+The interface uses a dark glassmorphism design with navy and amber accents.
 
-## ✨ Features
-* **Cinematic Glassmorphism UI:** A highly polished, dark-mode-first interface using deep navy and warm amber accents.
-* **100% Anonymous Submissions:** No IP logging, no browser fingerprinting. Feedback is completely untraceable.
-* **Secure Authentication:** JWT-based session management with automatic expiration and encrypted passwords.
-* **Abuse Protection:** Integrated rate-limiting (10-15 requests/window) to prevent spamming and brute-force attacks.
-* **XSS Mitigation:** Incoming feedback is sanitized and stripped of malicious HTML tags.
-* **Responsive Design:** Centered layouts that adapt flawlessly across mobile, tablet, and desktop viewports.
+## Features
 
-## 🛠️ Tech Stack
-This project is a full-stack monorepo.
+- **Account authentication:** email/password signup and login, bcrypt password hashing, and JWT sessions.
+- **Unique feedback links:** each account receives a generated link ID that can be shared publicly.
+- **Anonymous submissions:** public senders submit a message without creating an account; feedback records store the message and the recipient's user ID, not a sender profile.
+- **Private inbox:** authenticated users can retrieve and delete feedback associated with their own account.
+- **Abuse controls:** separate rate limits for authentication and public feedback submissions.
+- **Input handling:** message length and empty submissions are validated; user-provided text is escaped before storage.
+- **Responsive interface:** React pages for the landing page, signup, login, inbox dashboard and public feedback form.
 
-### Frontend
-* React 18
-* Vite
-* Tailwind CSS v4
-* TanStack Form & Router (Architecture based)
+> **Privacy note:** “Anonymous” here means the application does not ask public senders to identify themselves and does not attach a sender account to a feedback record. The API uses request IP addresses for rate limiting, and hosting providers or reverse proxies may maintain their own request logs. Feedback content is stored in MongoDB; this repository does not implement application-level encryption for messages. Do not use the app to collect highly sensitive information.
 
-### Backend
-* Node.js & Express
-* MongoDB Atlas (Mongoose)
-* JWT (JSON Web Tokens)
-* Bcrypt (Password Hashing)
-* Helmet & express-rate-limit (Security Hardening)
+## Tech stack
 
----
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite 8, React Router, Axios, Tailwind CSS 4 |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Authentication | bcrypt, JSON Web Tokens |
+| Security middleware | Helmet, express-rate-limit |
 
-## 🚀 Local Development
+## Project structure
 
-### Prerequisites
-* Node.js (v18+ recommended)
-* A MongoDB Atlas Cluster URI
-
-### 1. Setup Backend
-```bash
-cd backend
-npm install
+```text
+konvergence-app/
+├── backend/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── server.js
+│   └── package.json
+└── frontend/
+    ├── src/
+    │   ├── components/
+    │   ├── contexts/
+    │   ├── layouts/
+    │   ├── pages/
+    │   └── services/
+    └── package.json
 ```
 
-Create a `.env` file inside the `backend/` directory:
+## Run locally
+
+### Prerequisites
+
+- Node.js 20.19+ or 22.12+
+- npm
+- A MongoDB connection string (for example, a MongoDB Atlas cluster)
+
+### 1. Configure the backend
+
+Create `backend/.env`:
+
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_super_secret_key
+JWT_SECRET=replace_with_a_long_random_secret
 CLIENT_URL=http://localhost:5173
 ```
 
-Start the backend server:
+Install dependencies and start the API:
+
 ```bash
+cd backend
+npm install
 npm run dev
 ```
 
-### 2. Setup Frontend
+The API runs at `http://localhost:5000`.
+
+### 2. Configure the frontend
+
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Install dependencies and start Vite:
+
 ```bash
 cd frontend
 npm install
-```
-
-Start the frontend development server:
-```bash
 npm run dev
 ```
 
-### 3. View the App
-Open `http://localhost:5173` in your browser.
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
----
+## API overview
 
-## 🛡️ Security Measures
-* **Helmet.js** sets 15+ secure HTTP headers automatically.
-* **Payload Limits** restrict incoming JSON bodies to `10kb` to prevent DoS attacks.
-* **Rate Limiters** strictly cap authentication attempts and public feedback submissions per IP address.
-* **Generic Error Handling** masks database structure and stack traces from public exposure.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/signup` | Create an account |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
+| GET | `/api/auth/me` | Get the authenticated user's profile |
+| POST | `/api/feedback/:linkId` | Submit anonymous feedback |
+| GET | `/api/feedback` | Retrieve the authenticated user's feedback |
+| DELETE | `/api/feedback/:id` | Delete feedback owned by the authenticated user |
 
-## 📝 License
-MIT License - Free to use and modify.
+Protected endpoints require an `Authorization: Bearer <token>` header.
+
+## Security implementation
+
+- Passwords are hashed with bcrypt; they are not stored as plaintext.
+- JWTs are signed using the `JWT_SECRET` environment variable and expire after seven days.
+- Helmet sets HTTP security headers.
+- Express JSON request bodies are limited to 10 KB.
+- Rate limits are applied to authentication and public feedback submission routes.
+- Feedback deletion checks that the authenticated user owns the record.
+
+These controls reduce common risks but are not a guarantee that the application is fully secure or untraceable. Before a public production deployment, configure HTTPS, a strong secret, production-specific CORS origins, persistent rate-limit storage, database access controls, backups and monitoring. Consider moving authentication tokens out of localStorage into secure, HttpOnly cookies.
+
+## Current limitations
+
+- No email verification or password reset flow.
+- No moderation or reporting workflow for abusive messages.
+- No application-level encryption for feedback content.
+- The frontend API URL must be configured for the deployment environment.
+- Automated test coverage and a deployment pipeline are not currently included in this repository.
+
+## License
+
+No license file is currently included. Add a license before presenting the code as open source or granting reuse rights.
