@@ -18,7 +18,7 @@ const FeedbackSubmit = () => {
 
     try {
       await api.post(`/feedback/${linkId}`, { message });
-      setStatus({ type: 'success', text: 'Sent successfully! Your identity remains a secret.' });
+      setStatus({ type: 'success', text: 'Sent successfully! Your message has been submitted.' });
       setMessage('');
     } catch (err) {
       setStatus({ 
@@ -43,7 +43,7 @@ const FeedbackSubmit = () => {
           </div>
           <h1 className="text-3xl font-serif font-bold text-white tracking-tight">Message Delivered</h1>
           <p className="text-zinc-400">
-            Your honest feedback has been securely encrypted and sent anonymously.
+            Your message has been submitted without creating a sender account.
           </p>
           <div className="pt-8">
             <Link to="/" className="text-amber-500 hover:text-amber-400 text-sm font-medium transition-colors">
@@ -64,11 +64,11 @@ const FeedbackSubmit = () => {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel border border-amber-500/20 text-xs font-semibold text-amber-500 uppercase tracking-widest mb-6">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            100% Anonymous
+            Anonymous feedback
           </div>
           <h1 className="text-4xl font-serif font-bold text-white tracking-tight mb-4">Share your thoughts</h1>
           <p className="text-zinc-400 text-base leading-relaxed">
-            Be honest, be respectful. Your identity is completely hidden and cannot be traced.
+            Be honest, be respectful. You can send a message without creating an account or sharing a public profile.
           </p>
         </div>
 
