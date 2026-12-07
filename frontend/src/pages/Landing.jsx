@@ -53,7 +53,7 @@ const Landing = () => {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[
-                { title: 'Private by default', desc: 'No IP tracking, no browser fingerprinting. Complete anonymity is guaranteed by our architecture.', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+                { title: 'No sender account required', desc: 'Anyone with your unique link can send a message without creating an account or attaching a public profile.', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
                 { title: 'Calm inbox', desc: 'A distraction-free dashboard designed to let you focus on what people are actually saying.', icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
                 { title: 'One shareable link', desc: 'Post it on Twitter, Instagram, or Slack. One tap and they can send you a message.', icon: 'M13 10V3L4 14h7v7l9-11h-7z' }
               ].map((feature, i) => (
